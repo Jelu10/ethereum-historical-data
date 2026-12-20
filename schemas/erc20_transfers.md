@@ -10,6 +10,9 @@ ERC-20 `Transfer` events extracted from Ethereum logs.
 | `sender`       | `BLOB`   | 20-byte address of the sender.                                                                          |
 | `recipient`    | `BLOB`   | 20-byte address of the recipient.                                                                       |
 | `amount`       | `BLOB`   | Raw unsigned ERC-20 token amount before decimal normalization.                                          |
+| `block_timestamp_unix` | `BIGINT` | Block timestamp in UTC seconds since the Unix epoch. Included in sample-v2.0.0 and the current production export. |
+
+Parquet physical types are `int64` for the integer fields and `binary` for the BLOB fields. All fields in sample-v2.0.0 are non-nullable. The older sample-v1.0 omits the timestamp column.
 
 ## Binary encoding
 

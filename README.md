@@ -1,150 +1,103 @@
-# Ethereum Historical Data
+# Canonical Data — Ethereum Historical Data
 
-A historical Ethereum dataset containing normalized decentralized exchange trades and ERC-20 transfers extracted directly from Ethereum mainnet logs.
+Historical Ethereum mainnet ERC-20 transfers and normalized Uniswap V2/V3 trades, delivered as Apache Parquet.
 
-The dataset is intended for quantitative research, on-chain analytics, machine learning, and other applications that require bulk historical Ethereum activity.
+[Website](https://canonicaldata.org) · [Full dataset](https://canonicaldata.org/datasets/ethereum) · [Request access](https://canonicaldata.org/apply) · [Contact](mailto:contact@canonicaldata.org)
 
-This repository contains documentation, schemas, and example queries for working with the dataset. A sample of the data is provided in Apache Parquet format.
+## Download the small public sample
 
+**[Download both tables as a ZIP — 15.4 MB](https://github.com/Jelu10/ethereum-historical-data/releases/download/sample-v2.0.0/ethereum_sample_v2.zip)**
 
-## Download Sample Data
+No registration or API key is required. Unzip the archive before running the examples.
 
-- [DEX trades — ~25 MB](https://github.com/Jelu10/ethereum-historical-data/releases/download/sample-v1.0/dex_trades_sample.parquet)
-- [ERC-20 transfers — ~500 MB](https://github.com/Jelu10/ethereum-historical-data/releases/download/sample-v1.0/erc20_transfers_sample.parquet)
+| File | Rows | Download size |
+| --- | ---: | ---: |
+| [DEX trades](https://github.com/Jelu10/ethereum-historical-data/releases/download/sample-v2.0.0/dex_trades_sample.parquet) | 22,842 | 0.66 MB |
+| [ERC-20 transfers](https://github.com/Jelu10/ethereum-historical-data/releases/download/sample-v2.0.0/erc20_transfers_sample.parquet) | 542,652 | 14.73 MB |
 
-Both files cover Ethereum blocks 24,800,000–24,850,000 and are
-ZSTD-compressed Apache Parquet files.
+Both tables cover **26,611,000 ≤ block_number < 26,612,000**: 1,000 consecutive block headers on 12 December 2026 UTC. They use ZSTD compression and preserve the current production event schemas, including `block_timestamp_unix` in UTC seconds. Sizes use decimal MB.
 
+[Release details](https://github.com/Jelu10/ethereum-historical-data/releases/tag/sample-v2.0.0) · [Manifest](https://github.com/Jelu10/ethereum-historical-data/releases/download/sample-v2.0.0/manifest.json) · [SHA-256 checksums](https://github.com/Jelu10/ethereum-historical-data/releases/download/sample-v2.0.0/SHA256SUMS)
 
-## Dataset
+To verify downloaded release assets, put them and `SHA256SUMS` in the same directory:
 
-The full dataset currently covers Ethereum mainnet from genesis through approximately block **25,000,000**.
-
-Currently available data:
-
-| Dataset          | Description                                |
-| ---------------- | ------------------------------------------ |
-| DEX Trades       | Normalized Uniswap V2 and Uniswap V3 swaps |
-| ERC-20 Transfers | ERC-20 `Transfer` events                   |
-
-DEX trades from different supported protocols are converted into a common representation containing the pool, input/output tokens, and raw input/output amounts.
-
-The full historical dataset contains billions of records.
-
-## Sample Data
-
-The public sample covers:
-
-```text
-24,800,000 <= block_number < 24,850,000
+```sh
+sha256sum --check --ignore-missing SHA256SUMS
 ```
 
-The sample contains approximately:
+The ZIP contains both Parquet tables, the manifest and a short README. The external checksum file verifies the ZIP and individual release assets. A versioned copy of the manifest is in [`samples/sample-v2.0.0/manifest.json`](samples/sample-v2.0.0/manifest.json).
 
-* **1.1 million DEX trades**
-* ERC-20 transfers from the same block range
-* approximately **530 MB** of compressed Parquet data in total
+## Full dataset snapshot
 
-Both files cover the same block interval, making it possible to analyze and join trade and transfer activity over the same section of Ethereum history.
+The completed source export used for this sample ends at block **26,621,454** and contains:
 
-### Files
+| Component | Rows |
+| --- | ---: |
+| ERC-20 transfers | 3,978,674,742 |
+| Uniswap V2/V3 trades | 466,259,810 |
 
-```text
-dex_trades_sample.parquet
-erc20_transfers_sample.parquet
-```
+The full export is partitioned by UTC date and additionally contains blocks, pool metadata and token metadata. Those additional tables are **not** included in this small sample. Dataset counts are from the completed export manifest; they do not establish correctness of every individual decoded event.
 
-The Parquet files are available from the repository's release assets.
+## Schemas and exact binary encoding
 
-## Schemas
+- [DEX trades](schemas/dex_trades.md)
+- [ERC-20 transfers](schemas/erc20_transfers.md)
 
-Detailed column definitions and binary encodings are documented in:
+Addresses remain raw 20-byte binary values. Amounts remain exact unsigned 256-bit integers encoded as big-endian binary, not floating-point numbers. Token amounts require token decimals to normalize; metadata is not bundled in this sample.
 
-```text
-schemas/dex_trades.md
-schemas/erc20_transfers.md
-```
+Protocol identifiers: `0` = Uniswap V2, `1` = Uniswap V3.
 
-Ethereum addresses are stored as raw 20-byte values rather than hexadecimal strings.
+## Quick start
 
-Raw token amounts are stored as unsigned 256-bit integers using big-endian byte order (most significant byte first). Amounts are intentionally not converted to floating-point values, preserving the original on-chain integer representation.
-
-## Querying the Data
-
-The Parquet files can be queried directly using tools such as DuckDB, Polars, PyArrow, Pandas, Spark, or other Parquet-compatible analytical tools.
-
-For example, with DuckDB:
+From the directory containing the unzipped files, run these DuckDB queries:
 
 ```sql
-SELECT COUNT(*)
-FROM read_parquet('dex_trades_sample.parquet');
-```
+DESCRIBE SELECT * FROM read_parquet('dex_trades_sample.parquet');
 
-Inspect several trades:
-
-```sql
-SELECT *
+SELECT block_number, log_index, protocol,
+       '0x' || lower(hex(pool)) AS pool,
+       block_timestamp_unix
 FROM read_parquet('dex_trades_sample.parquet')
+ORDER BY block_number, log_index
 LIMIT 10;
+
+SELECT count(*) AS transfers
+FROM read_parquet('erc20_transfers_sample.parquet');
 ```
 
-Query a block range:
+Python with PyArrow (install `pyarrow` first):
 
-```sql
-SELECT *
-FROM read_parquet('dex_trades_sample.parquet')
-WHERE block_number >= 24810000
-  AND block_number < 24811000
-ORDER BY block_number, log_index;
+```python
+import pyarrow.parquet as pq
+
+table = pq.read_table('erc20_transfers_sample.parquet')
+print(table.schema)
+row = table.slice(0, 1).to_pylist()[0]
+print('0x' + row['token'].hex())
+print(int.from_bytes(row['amount'], 'big'))  # exact raw integer
 ```
 
-Additional examples are available in:
+More examples: [`examples/duckdb_queries.sql`](examples/duckdb_queries.sql).
 
-```text
-examples/duckdb_queries.sql
+## Sample generation and validation
+
+[`scripts/export_sample.py`](scripts/export_sample.py) reads a completed production export without modifying it and writes a separate bounded sample. Example with PyArrow installed:
+
+```sh
+python scripts/export_sample.py \
+  --source /path/to/completed-export \
+  --output /path/to/new-sample-directory \
+  --date 2026-12-12 --start 26611000 --end 26612000
 ```
 
-## Data Generation
+Validation confirmed all 1,000 requested block headers exist, retained every event row in the interval with its source schema, checked unique `(block_number, log_index)` keys and non-null fields, and compared the written Parquet against the selected source rows exactly. SHA-256 checksums identify published files. This validates extraction fidelity, not a fresh comparison of events against Ethereum RPC.
 
-The dataset is generated directly from Ethereum mainnet data using a custom ingestion and decoding pipeline.
+## Limitations and use
 
-The pipeline processes Ethereum blocks and transaction receipts, extracts relevant event logs, decodes supported protocol events, and converts them into normalized records.
+- This is a contiguous historical interval for evaluating schema and tooling, not a statistically representative sample of all Ethereum history or a live data feed.
+- DEX coverage is limited to normalized Uniswap V2/V3 swaps; unsupported or unrepresentable swaps are excluded by the ingestion pipeline.
+- Token decimals, symbols, names, transaction hashes and USD valuations are not bundled in these two sample tables.
+- Public download availability does not grant a separate open-source or redistribution license. Contact **contact@canonicaldata.org** to confirm terms for commercial use or redistribution.
+- The older `sample-v1.0` release remains available for reproducibility; it is larger and lacks event timestamps. Use `sample-v2.0.0` for the current production schema.
 
-For DEX trades, the currently supported protocols are:
-
-| Protocol ID | Protocol   |
-| ----------: | ---------- |
-|         `0` | Uniswap V2 |
-|         `1` | Uniswap V3 |
-
-## Known Limitations
-
-The current DEX dataset focuses on Uniswap V2 and Uniswap V3.
-
-Malformed events and swaps that cannot be represented by the current normalized trade model are excluded.
-
-Token amounts are provided as raw integer values. Token metadata such as decimals, symbols, and names is not currently included in the public sample.
-
-Additional protocols and derived datasets may be added in the future.
-
-## Full Dataset and Custom Extracts
-
-The public files are a sample of a substantially larger historical dataset.
-
-Larger historical ranges and custom extracts can be provided depending on the use case. If you are working on quantitative research, blockchain analytics, machine learning, DeFi research, or another data-intensive Ethereum application and need a particular subset of the data, feel free to get in touch.
-
-**Contact:** [ethereumhistoricaldata@proton.me](mailto:ethereumhistoricaldata@proton.me)
-
-
-## Repository Structure
-
-```text
-.
-├── README.md
-├── schemas/
-│   ├── dex_trades.md
-│   └── erc20_transfers.md
-├── examples/
-│   └── duckdb_queries.sql
-└── .gitignore
-```
+Full historical access is reviewed manually through [canonicaldata.org/apply](https://canonicaldata.org/apply).

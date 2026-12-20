@@ -48,8 +48,8 @@ ORDER BY protocol;
 -- Trades within a smaller block range.
 SELECT *
 FROM read_parquet('dex_trades_sample.parquet')
-WHERE block_number >= 24810000
-AND block_number < 24811000
+WHERE block_number >= 26611000
+AND block_number < 26611100
 ORDER BY block_number, log_index;
 
 -- Most active pools by number of trades.

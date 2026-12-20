@@ -1,0 +1,119 @@
+{
+  "version": "sample-v2.0.0",
+  "network": "ethereum-mainnet",
+  "created_utc": "2026-12-20T06:52:44.576826+00:00",
+  "first_block": 26611000,
+  "end_block_exclusive": 26612000,
+  "block_count": 1000,
+  "source_snapshot_last_block": 26621454,
+  "compression": "ZSTD",
+  "files": [
+    {
+      "name": "dex_trades_sample.parquet",
+      "rows": 22842,
+      "bytes": 660418,
+      "sha256": "f999eb22b939c8194a9d529cef63ee4ac625e93be0c3ac77f864db2a151d913e",
+      "first_event_block": 26611000,
+      "last_event_block": 26611999,
+      "first_timestamp_unix": 1797040595,
+      "last_timestamp_unix": 1797052595,
+      "schema": [
+        {
+          "name": "block_number",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "log_index",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "protocol",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "pool",
+          "type": "binary",
+          "nullable": false
+        },
+        {
+          "name": "token_in",
+          "type": "binary",
+          "nullable": false
+        },
+        {
+          "name": "token_out",
+          "type": "binary",
+          "nullable": false
+        },
+        {
+          "name": "amount_in",
+          "type": "binary",
+          "nullable": false
+        },
+        {
+          "name": "amount_out",
+          "type": "binary",
+          "nullable": false
+        },
+        {
+          "name": "block_timestamp_unix",
+          "type": "int64",
+          "nullable": false
+        }
+      ],
+      "validation": "All selected source rows preserved; exact round trip, no nulls, unique (block_number, log_index), sorted."
+    },
+    {
+      "name": "erc20_transfers_sample.parquet",
+      "rows": 542652,
+      "bytes": 14732633,
+      "sha256": "90336ea69ea982aaa37e8bd4eb6578d1e7a3744db0a7ac7545f5c3cf5bdfd145",
+      "first_event_block": 26611000,
+      "last_event_block": 26611999,
+      "first_timestamp_unix": 1797040595,
+      "last_timestamp_unix": 1797052595,
+      "schema": [
+        {
+          "name": "block_number",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "log_index",
+          "type": "int64",
+          "nullable": false
+        },
+        {
+          "name": "token",
+          "type": "binary",
+          "nullable": false
+        },
+        {
+          "name": "sender",
+          "type": "binary",
+          "nullable": false
+        },
+        {
+          "name": "recipient",
+          "type": "binary",
+          "nullable": false
+        },
+        {
+          "name": "amount",
+          "type": "binary",
+          "nullable": false
+        },
+        {
+          "name": "block_timestamp_unix",
+          "type": "int64",
+          "nullable": false
+        }
+      ],
+      "validation": "All selected source rows preserved; exact round trip, no nulls, unique (block_number, log_index), sorted."
+    }
+  ],
+  "limitations": "Contiguous historical interval, not a statistically representative sample. No token metadata included. Amounts retain exact raw binary uint256 values."
+}

@@ -12,6 +12,9 @@ Normalized DEX trades extracted from Ethereum logs.
 | `token_out`    | `BLOB`   | Raw 20-byte address of the output token.                                                           |
 | `amount_in`    | `BLOB`   | Raw unsigned token amount before decimal normalization.                                            |
 | `amount_out`   | `BLOB`   | Raw unsigned token amount before decimal normalization.                                            |
+| `block_timestamp_unix` | `BIGINT` | Block timestamp in UTC seconds since the Unix epoch. Included in sample-v2.0.0 and the current production export. |
+
+Parquet physical types are `int64` for the integer fields and `binary` for the BLOB fields. All fields in sample-v2.0.0 are non-nullable. The older sample-v1.0 omits the timestamp column.
 
 ## Protocol identifiers
 
